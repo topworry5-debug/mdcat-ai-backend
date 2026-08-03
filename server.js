@@ -32,7 +32,8 @@ const PORT = process.env.PORT || 3000;
 
 // Allow requests from your website. For extra safety once you have a real
 // domain, replace "*" below with your actual domain, e.g. "https://mdcatquiz.com"
-app.use(cors({ origin: "*" }));
+const corsOrigin = process.env.CORS_ORIGIN || "*";
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 
 if (!process.env.GEMINI_API_KEY) {
