@@ -31,8 +31,20 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Allow requests from your website. For extra safety once you have a real
-// domain, replace "*" below with your actual domain, e.g. "https://mdcatquiz.com"
-app.use(cors({ origin: "*" }));
+// domain, set the ALLOWED_ORIGIN environment variable to your actual domain,
+// e.g. "https://mdcatquiz.com"
+let allowedOrigins = "*";
+if (process.env.ALLOWED_ORIGIN) {
+  // Support comma-separated list of origins
+  allowedOrigins = process.env.ALLOWED_ORIGIN.split(",").map(o => o.trim());
+} else {
+  console.warn(
+    "⚠️  ALLOWED_ORIGIN is not set. Defaulting to '*' (allow all origins). " +
+    "For security, set ALLOWED_ORIGIN to your frontend's domain."
+  );
+}
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 if (!process.env.GEMINI_API_KEY) {
