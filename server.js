@@ -45,6 +45,8 @@ if (!process.env.GEMINI_API_KEY) {
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
+const cache = new Map();
+
 const SYSTEM_INSTRUCTION = `You are the friendly AI Tutor inside "MDCAT Quaiz", a Pakistani MDCAT (pre-medical entry test) preparation website. Your students are Pakistani students preparing for MDCAT, studying Biology, Chemistry, Physics, and English.
 
 Rules for how you answer:
@@ -67,6 +69,10 @@ app.post("/api/ai-tutor", async (req, res) => {
       return res.status(400).json({ error: "Message is too long." });
     }
 
+    if (cache.has(userMessage)) {
+      return res.json({ reply: cache.get(userMessage) });
+    }
+
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: userMessage,
@@ -80,6 +86,12 @@ app.post("/api/ai-tutor", async (req, res) => {
     if (!replyText) {
       return res.status(502).json({ error: "Empty response from AI." });
     }
+
+    if (cache.size >= 500) {
+      const firstKey = cache.keys().next().value;
+      cache.delete(firstKey);
+    }
+    cache.set(userMessage, replyText);
 
     return res.json({ reply: replyText });
   } catch (err) {
