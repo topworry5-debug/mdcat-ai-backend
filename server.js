@@ -43,7 +43,7 @@ if (!process.env.GEMINI_API_KEY) {
   );
 }
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
 const SYSTEM_INSTRUCTION = `You are the friendly AI Tutor inside "MDCAT Quaiz", a Pakistani MDCAT (pre-medical entry test) preparation website. Your students are Pakistani students preparing for MDCAT, studying Biology, Chemistry, Physics, and English.
 
@@ -58,6 +58,10 @@ Rules for how you answer:
 
 app.post("/api/ai-tutor", async (req, res) => {
   try {
+    if (!ai) {
+      return res.status(500).json({ error: "AI Tutor is temporarily unavailable because GEMINI_API_KEY is not set." });
+    }
+
     const userMessage = (req.body?.message || "").toString().trim();
 
     if (!userMessage) {
