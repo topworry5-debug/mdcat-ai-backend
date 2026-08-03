@@ -24,6 +24,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
+import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
@@ -56,7 +57,13 @@ Rules for how you answer:
 - Never generate anything harmful, inappropriate for a student audience, or unrelated to education.
 - Keep replies reasonably short — a few sentences to a short list, not an essay — since this is a chat widget, not a textbook.`;
 
-app.post("/api/ai-tutor", async (req, res) => {
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // limit each IP to 20 requests per windowMs
+  message: { error: "Too many requests from this IP, please try again later." },
+});
+
+app.post("/api/ai-tutor", apiLimiter, async (req, res) => {
   try {
     const userMessage = (req.body?.message || "").toString().trim();
 
